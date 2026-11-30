@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Row, Col, Button, Badge, Alert } from 'react-bootstrap';
-import { productos } from '../../data/productos.js';
+import { productos } from '../../data/deprecated/productos.js';
 import './Productos.css';
 
 function DetallesProducto() {
