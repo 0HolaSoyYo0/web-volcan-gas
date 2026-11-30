@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Row, Col, Card, Button, Badge, Form, InputGroup } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-import { productos } from '../../data/productos.js';
+import { productos } from '../../data/deprecated/productos.js';
 import './Productos.css';
 
 function Catalogo() {

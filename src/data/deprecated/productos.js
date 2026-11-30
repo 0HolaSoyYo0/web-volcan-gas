@@ -2,12 +2,12 @@
  * Imágenes de los distintos cilindros de gas Abastible.
  * Se importan para utilizarlas como referencia visual de cada producto.
  */
-import abastible5 from "../assets/img/abastible5.png";
-import abastible11 from "../assets/img/abastible11.png";
-import abastible15 from "../assets/img/abastible15.png";
-import abastible45 from "../assets/img/abastible45.png";
-import abastibleVMA15 from "../assets/img/abastibleVMA15.png";
-import abastibleVM15 from "../assets/img/abastibleVM15.png";
+import abastible5 from "../../assets/img/abastible5.png";
+import abastible11 from "../../assets/img/abastible11.png";
+import abastible15 from "../../assets/img/abastible15.png";
+import abastible45 from "../../assets/img/abastible45.png";
+import abastibleVMA15 from "../../assets/img/abastibleVMA15.png";
+import abastibleVM15 from "../../assets/img/abastibleVM15.png";
 
 /**
  * Catálogo de productos de gas Abastible.
