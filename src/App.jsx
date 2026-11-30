@@ -12,7 +12,7 @@ import Login from "./pages/autenticacion/Login.jsx";
 import RecuperarContrasena from "./pages/autenticacion/RecuperarContrasena.jsx";
 import Register from "./pages/autenticacion/Register.jsx";
 import Carrito from "./pages/stock/Carrito.jsx";
-import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import ProtectedRoute from "./components/context/ProtectedRoute.jsx";
 // Agregar punto 10 adminproductos
 
 
