@@ -10,7 +10,7 @@ export const itemsMenu = [
 	{ path: "/", label: "Inicio", publico: true },
 	{ path: '/catalogo', label: 'Catálogo', publico: true },
 	{ path: '/nosotros', label: 'Nosotros', publico: true },
-	{ path: '/carrito', label: 'Carrito', roles: ['USER', 'ADMIN'] },
+	
 	{ path: '/admin/productos', label: 'Administrar Productos', roles: ['ADMIN'] },
 
 ];
