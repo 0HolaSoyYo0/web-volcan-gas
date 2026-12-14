@@ -1,12 +1,19 @@
 import Formulario from "../../components/Formulario.jsx";
-import {Alert, Button, Form} from "react-bootstrap";
-import {useNavigate} from "react-router-dom";
+import { Alert, Button, Form } from "react-bootstrap";
+import { useNavigate } from "react-router-dom";
 import "./Register.css";
-import {useState} from "react";
-import {validacionesRegistro} from "./validaciones.js";
-import {useAuth} from "../../components/context/AuthContext.jsx";
+import { useState } from "react";
+import { validacionesRegistro } from "./validaciones.js";
+import { useAuth } from "../../components/context/AuthContext.jsx";
 
 const campos = [
+	{
+		name: "rut",
+		label: "RUT",
+		type: "text",
+		placeholder: "12345678-9",
+		required: true,
+	},
 	{
 		name: "nombre",
 		label: "Nombre",
@@ -74,7 +81,7 @@ const campos = [
 
 function Register() {
 	const navigate = useNavigate();
-	const {register} = useAuth();
+	const { register } = useAuth();
 	const [errores, setErrores] = useState({});
 	const [errorApi, setErrorApi] = useState("");
 	const [cargando, setCargando] = useState(false);
@@ -95,7 +102,16 @@ function Register() {
 
 		setCargando(true);
 		try {
-			const data = await register(valores);
+			const payload = {
+				rut: valores.rut.trim().replace(/\./g, ""),
+				nombre: valores.nombre.trim(),
+				apellido: valores.apellido.trim(),
+				email: valores.email.trim(),
+				telefono: valores.telefono.trim(),
+				password: valores.password,
+				direccion: `${valores.direccion.trim()}, ${valores.comuna.trim()}, ${valores.region.trim()}`,
+			};
+			const data = await register(payload);
 			navigate(data?.token ? "/productos" : "/login");
 		} catch (err) {
 			setErrorApi(

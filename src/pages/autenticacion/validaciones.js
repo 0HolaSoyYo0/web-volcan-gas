@@ -1,10 +1,13 @@
-// src/utils/validaciones.js
-
-// ---------- Reglas reutilizables ----------
-// Cada regla devuelve un mensaje de error (string) o null si el valor es válido.
-
 const requerido = (valor, mensaje) =>
     !valor || !valor.trim() ? mensaje : null;
+
+const reglaRut = (valor) => {
+    if (!valor?.trim()) return "El RUT es obligatorio.";
+    const limpio = valor.trim().replace(/\./g, "");
+    if (!/^\d{7,8}-[\dkK]$/.test(limpio))
+        return "Introduce un RUT válido (ej: 12345678-9).";
+    return null;
+};
 
 const reglaEmail = (valor) => {
     if (!valor?.trim()) return "El correo electrónico es obligatorio.";
@@ -22,7 +25,6 @@ const reglaPassword = (valor) => {
 
 const reglaTelefono = (valor) => {
     if (!valor?.trim()) return "El teléfono es obligatorio.";
-    // Acepta +56 9 1234 5678, 912345678, etc.
     const limpio = valor.replace(/[\s-]/g, "");
     if (!/^(\+?56)?9\d{8}$/.test(limpio))
         return "Introduce un teléfono móvil válido (ej: +56 9 1234 5678).";
@@ -36,7 +38,6 @@ const reglaSoloLetras = (valor, campo) => {
     return null;
 };
 
-// Une las reglas en un objeto de errores, ignorando los campos válidos
 function armarErrores(resultados) {
     const errores = {};
     for (const [campo, mensaje] of Object.entries(resultados)) {
@@ -44,8 +45,6 @@ function armarErrores(resultados) {
     }
     return errores;
 }
-
-// ---------- Formularios ----------
 
 export function validaciones(valores) {
     return armarErrores({
@@ -56,6 +55,7 @@ export function validaciones(valores) {
 
 export function validacionesRegistro(valores) {
     return armarErrores({
+        rut: reglaRut(valores.rut),
         nombre: reglaSoloLetras(valores.nombre, "El nombre"),
         apellido: reglaSoloLetras(valores.apellido, "El apellido"),
         email: reglaEmail(valores.email),

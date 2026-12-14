@@ -1,20 +1,47 @@
-import { useState } from 'react';
-import { Row, Col, Card, Button, Badge, Form, InputGroup } from 'react-bootstrap';
+import { useEffect, useState } from 'react';
+import { Row, Col, Card, Button, Badge, Form, InputGroup, Spinner, Alert } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-import { productos } from '../../data/deprecated/productos.js';
+import { productoService } from '../../services/productoService.js';
+import { obtenerImagenFallback, resolverImagenProducto } from '../../utils/imagenesProducto.js';
 import './Productos.css';
 
 function Catalogo() {
+	const [productos, setProductos] = useState([]);
+	const [cargando, setCargando] = useState(true);
+	const [error, setError] = useState('');
 	const [busqueda, setBusqueda] = useState('');
 	const [capacidadSeleccionada, setCapacidadSeleccionada] = useState('todas');
 
 	const capacidades = ['todas', '5', '11', '15', '45'];
 
+	const cargarProductos = async () => {
+		setCargando(true);
+		setError('');
+		try {
+			const data = await productoService.obtenerTodos();
+			setProductos(Array.isArray(data) ? data : []);
+		} catch (err) {
+			setError(
+				err.response?.data?.message ||
+					'No se pudo cargar el catálogo desde el servidor. Verifica que el backend esté en ejecución.'
+			);
+		} finally {
+			setCargando(false);
+		}
+	};
+
+	useEffect(() => {
+		cargarProductos();
+	}, []);
+
 	const productosFiltrados = productos.filter((producto) => {
-		const coincideNombre = producto.nombre.toLowerCase().includes(busqueda.toLowerCase()) ||
-			producto.descripcion.toLowerCase().includes(busqueda.toLowerCase());
-		const coincideCapacidad = capacidadSeleccionada === 'todas' ||
-			producto.capacidad.toString() === capacidadSeleccionada;
+		const texto = busqueda.toLowerCase();
+		const coincideNombre =
+			(producto.nombre || '').toLowerCase().includes(texto) ||
+			(producto.descripcion || '').toLowerCase().includes(texto);
+		const coincideCapacidad =
+			capacidadSeleccionada === 'todas' ||
+			String(producto.capacidad) === capacidadSeleccionada;
 		return coincideNombre && coincideCapacidad;
 	});
 
@@ -54,7 +81,6 @@ function Catalogo() {
 					</Col>
 				</Row>
 
-				{/* Botones de filtro rápido por capacidad */}
 				<div className="d-flex justify-content-center gap-2 flex-wrap mt-3">
 					{capacidades.map((cap) => (
 						<Button
@@ -70,8 +96,21 @@ function Catalogo() {
 				</div>
 			</div>
 
-			{/* Listado de Productos */}
-			{productosFiltrados.length === 0 ? (
+			{error && (
+				<Alert variant="danger" className="d-flex justify-content-between align-items-center">
+					<span>{error}</span>
+					<Button variant="outline-danger" size="sm" onClick={cargarProductos}>
+						Reintentar
+					</Button>
+				</Alert>
+			)}
+
+			{cargando ? (
+				<div className="text-center py-5">
+					<Spinner animation="border" role="status" />
+					<p className="mt-2 text-muted">Cargando catálogo desde el servidor...</p>
+				</div>
+			) : productosFiltrados.length === 0 ? (
 				<div className="text-center py-5">
 					<h4>No se encontraron productos</h4>
 					<p className="text-muted">Intenta con otro término de búsqueda o cambia el filtro de capacidad.</p>
@@ -86,9 +125,13 @@ function Catalogo() {
 							<Card className="tarjeta-producto h-100">
 								<div className="tarjeta-producto-marco-imagen">
 									<img
-										src={producto.imagen}
+										src={resolverImagenProducto(producto)}
 										alt={producto.nombre}
 										className="tarjeta-producto-imagen"
+										onError={(e) => {
+											e.currentTarget.onerror = null;
+											e.currentTarget.src = obtenerImagenFallback(producto.capacidad);
+										}}
 									/>
 								</div>
 
@@ -109,8 +152,13 @@ function Catalogo() {
 									</div>
 
 									<div>
-										<div className="producto-precio mb-3">
-											${producto.precio.toLocaleString('es-CL')}
+										<div className="mb-3 text-start">
+											<div className="producto-precio">
+												Recarga: ${Number(producto.precioRecarga || 0).toLocaleString('es-CL')}
+											</div>
+											<div className="small text-muted fw-semibold">
+												Cilindro nuevo: ${Number(producto.precioNuevo || 0).toLocaleString('es-CL')}
+											</div>
 										</div>
 
 										<div className="d-grid gap-2">

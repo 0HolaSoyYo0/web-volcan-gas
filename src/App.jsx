@@ -13,8 +13,7 @@ import RecuperarContrasena from "./pages/autenticacion/RecuperarContrasena.jsx";
 import Register from "./pages/autenticacion/Register.jsx";
 import Carrito from "./pages/stock/Carrito.jsx";
 import ProtectedRoute from "./components/context/ProtectedRoute.jsx";
-// Agregar punto 10 adminproductos
-
+import AdminProductos from "./pages/admin/AdminProductos.jsx";
 
 function App() {
 	return (
@@ -40,7 +39,7 @@ function App() {
 
 					{/* Rutas exclusivas para rol ADMIN */}
 					<Route element={<ProtectedRoute rolesPermitidos={['ADMIN']} />}>
-						{/* <Route path="/admin/productos" element={<AdminProductos />} /> */}
+						<Route path="/admin/productos" element={<AdminProductos />} />
 					</Route>
 
 					<Route path="*" element={<Error />} />

@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { Navbar, Nav, Container } from "react-bootstrap";
 import logoImg from '../assets/img/logo.png';
+import { useAuth } from './context/AuthContext.jsx';
 import './style/Header.css';
 
 function Header({ nombre, subtitulo, itemsMenu }) {
+	const { estaAutenticado, rol, usuario, logout } = useAuth();
+	const navigate = useNavigate();
 
 	const [modoOscuro, setModoOscuro] = useState(
 		localStorage.getItem('tema') === 'oscuro' || localStorage.getItem('theme') === 'dark'
@@ -14,7 +17,6 @@ function Header({ nombre, subtitulo, itemsMenu }) {
 		document.documentElement.classList.toggle('tema-oscuro', modoOscuro);
 		localStorage.setItem('tema', modoOscuro ? 'oscuro' : 'claro');
 	}, [modoOscuro]);
-
 
 	const [totalCarrito, setTotalCarrito] = useState(() => {
 		try {
@@ -44,22 +46,32 @@ function Header({ nombre, subtitulo, itemsMenu }) {
 		};
 	}, []);
 
-	return (
-		<Navbar className="header-contenedor">
-			<Container className="d-flex justify-content-between align-items-center">
+	const enlacesVisibles = itemsMenu.filter((item) => {
+		if (item.publico) return true;
+		if (!estaAutenticado) return false;
+		return item.roles?.includes(rol);
+	});
 
-				{/*Logo a la izquierda*/}
+	const handleLogout = () => {
+		logout();
+		navigate('/login');
+	};
+
+	return (
+		<Navbar expand="lg" className="header-contenedor">
+			<Container className="d-flex justify-content-between align-items-center flex-wrap gap-2">
+				{/* Logo a la izquierda */}
 				<NavLink to="/" className="header-marca">
-					<img src={ logoImg } alt={ nombre } className="header-logo" />
+					<img src={logoImg} alt={nombre} className="header-logo" />
 					<div className="header-identidad">
-						<h1 className="h4 fw-bold mb-0">{ nombre }</h1>
-						<p className="small mb-0">{ subtitulo }</p>
+						<h1 className="h4 fw-bold mb-0">{nombre}</h1>
+						<p className="small mb-0">{subtitulo}</p>
 					</div>
 				</NavLink>
 
-				{/* Menu hacia la derecha del todo*/}
-				<Nav className="header-navegacion d-flex flex-row align-items-center gap-3">
-					{ itemsMenu.map((item) => (
+				{/* Menú hacia la derecha */}
+				<Nav className="header-navegacion d-flex flex-row flex-wrap align-items-center gap-2">
+					{enlacesVisibles.map((item) => (
 						<NavLink
 							key={item.path}
 							to={item.path}
@@ -73,13 +85,13 @@ function Header({ nombre, subtitulo, itemsMenu }) {
 					<button
 						type="button"
 						className="header-boton-tema"
-						onClick={ () => setModoOscuro((estaOscuro) => !estaOscuro) }
-						aria-label={ modoOscuro ? 'Activar modo claro' : 'Activar modo oscuro' }
+						onClick={() => setModoOscuro((estaOscuro) => !estaOscuro)}
+						aria-label={modoOscuro ? 'Activar modo claro' : 'Activar modo oscuro'}
 					>
 						{modoOscuro ? '☀️' : '🌙'}
 					</button>
 
-					{/* Botón de carrito al lado derecho del botón de tema */}
+					{/* Botón de carrito */}
 					<NavLink
 						to="/carrito"
 						className="header-boton-carrito"
@@ -92,8 +104,32 @@ function Header({ nombre, subtitulo, itemsMenu }) {
 							</span>
 						)}
 					</NavLink>
-				</Nav>
 
+					{/* Controles de autenticación y cierre de sesión */}
+					{!estaAutenticado ? (
+						<div className="d-flex align-items-center gap-2 ms-1">
+							<NavLink to="/login" className="header-boton-sesion">
+								Ingresar
+							</NavLink>
+							<NavLink to="/register" className="header-boton-registro">
+								Registrarse
+							</NavLink>
+						</div>
+					) : (
+						<div className="d-flex align-items-center gap-2 ms-1">
+							<span className="header-usuario-info">
+								{usuario?.nombre || usuario?.email} ({rol})
+							</span>
+							<button
+								type="button"
+								className="header-boton-logout"
+								onClick={handleLogout}
+							>
+								Cerrar sesión
+							</button>
+						</div>
+					)}
+				</Nav>
 			</Container>
 		</Navbar>
 	);

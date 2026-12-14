@@ -94,3 +94,57 @@
   font-weight: 700;
   line-height: 1;
 }
+
+.header-boton-sesion,
+.header-boton-registro,
+.header-boton-logout {
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+}
+
+.header-boton-sesion {
+  background: transparent;
+  border: 1px solid #e2e8f0;
+  color: var(--color-text-light);
+}
+
+.header-boton-sesion:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.header-boton-registro {
+  background-color: var(--color-accent-orange);
+  border: 1px solid var(--color-accent-orange);
+  color: #ffffff;
+}
+
+.header-boton-registro:hover {
+  filter: brightness(0.92);
+  color: #ffffff;
+}
+
+.header-boton-logout {
+  background: transparent;
+  border: 1px solid #f87171;
+  color: #fecaca;
+}
+
+.header-boton-logout:hover {
+  background-color: rgba(248, 113, 113, 0.2);
+  color: #ffffff;
+}
+
+.header-usuario-info {
+  color: #e2e8f0;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
